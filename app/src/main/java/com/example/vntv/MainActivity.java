@@ -17,14 +17,15 @@ import android.widget.TextView;
 
 import com.google.android.exoplayer2.DefaultLoadControl;
 import com.google.android.exoplayer2.ExoPlaybackException;
+import com.google.android.exoplayer2.ExoPlayer;
+import com.google.android.exoplayer2.MediaItem;
+import com.google.android.exoplayer2.PlaybackException;
 import com.google.android.exoplayer2.Player;
-import com.google.android.exoplayer2.SimpleExoPlayer;
-import com.google.android.exoplayer2.source.BehindLiveWindowException;
 import com.google.android.exoplayer2.source.MediaSource;
 import com.google.android.exoplayer2.source.ProgressiveMediaSource;
 import com.google.android.exoplayer2.source.hls.HlsMediaSource;
 import com.google.android.exoplayer2.ui.PlayerView;
-import com.google.android.exoplayer2.upstream.DefaultHttpDataSourceFactory;
+import com.google.android.exoplayer2.upstream.DefaultHttpDataSource;
 
 import java.io.ByteArrayOutputStream;
 import java.io.File;
@@ -58,7 +59,7 @@ public class MainActivity extends Activity {
     private TextView statusView;
     private ProgressBar loading;
 
-    private SimpleExoPlayer player;
+    private ExoPlayer player;
     private final List<Channel> channels = new ArrayList<>();
     private ArrayAdapter<Channel> adapter;
     private int current = -1;
@@ -149,8 +150,8 @@ public class MainActivity extends Activity {
         // Buffer vừa phải để đỡ tốn RAM trên box cấu hình thấp (RK3128).
         DefaultLoadControl loadControl = new DefaultLoadControl.Builder()
                 .setBufferDurationsMs(15000, 30000, 1500, 3000)
-                .createDefaultLoadControl();
-        player = new SimpleExoPlayer.Builder(this).setLoadControl(loadControl).build();
+                .build();
+        player = new ExoPlayer.Builder(this).setLoadControl(loadControl).build();
         player.addListener(playerListener);
         playerView.setPlayer(player);
     }
@@ -163,22 +164,23 @@ public class MainActivity extends Activity {
         player = null;
     }
 
-    private final Player.EventListener playerListener = new Player.EventListener() {
+    private final Player.Listener playerListener = new Player.Listener() {
         @Override
-        public void onPlayerStateChanged(boolean playWhenReady, int state) {
+        public void onPlaybackStateChanged(int state) {
             loading.setVisibility(state == Player.STATE_BUFFERING ? View.VISIBLE : View.GONE);
             if (state == Player.STATE_READY) statusView.setVisibility(View.GONE);
         }
 
         @Override
-        public void onPlayerError(ExoPlaybackException e) {
+        public void onPlayerError(PlaybackException e) {
             if (current < 0 || current >= channels.size()) return;
             Channel c = channels.get(current);
-            if (e.type == ExoPlaybackException.TYPE_SOURCE) {
-                if (e.getSourceException() instanceof BehindLiveWindowException) {
-                    startSource(c.url, guessHls(c.url));      // luồng live bị trễ: nạp lại
-                    return;
-                }
+            if (e.errorCode == PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW) {
+                startSource(c.url, guessHls(c.url));          // luồng live bị trễ: nạp lại
+                return;
+            }
+            if (e instanceof ExoPlaybackException
+                    && ((ExoPlaybackException) e).type == ExoPlaybackException.TYPE_SOURCE) {
                 if (!triedFallback) {                          // thử kiểu nguồn còn lại 1 lần
                     triedFallback = true;
                     startSource(c.url, !guessHls(c.url));
@@ -198,13 +200,17 @@ public class MainActivity extends Activity {
 
     private void startSource(String url, boolean hls) {
         if (player == null) return;
-        DefaultHttpDataSourceFactory http =
-                new DefaultHttpDataSourceFactory(UA, null, 8000, 15000, true);
-        Uri uri = Uri.parse(url);
+        DefaultHttpDataSource.Factory http = new DefaultHttpDataSource.Factory()
+                .setUserAgent(UA)
+                .setConnectTimeoutMs(8000)
+                .setReadTimeoutMs(15000)
+                .setAllowCrossProtocolRedirects(true);
+        MediaItem item = MediaItem.fromUri(Uri.parse(url));
         MediaSource src = hls
-                ? new HlsMediaSource.Factory(http).createMediaSource(uri)
-                : new ProgressiveMediaSource.Factory(http).createMediaSource(uri);
-        player.prepare(src, true, true);
+                ? new HlsMediaSource.Factory(http).createMediaSource(item)
+                : new ProgressiveMediaSource.Factory(http).createMediaSource(item);
+        player.setMediaSource(src);
+        player.prepare();
         player.setPlayWhenReady(true);
     }
 
