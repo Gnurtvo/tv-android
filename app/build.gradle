@@ -5,8 +5,8 @@ android {
 
     defaultConfig {
         applicationId "com.example.vntv"
-        minSdkVersion 21
-        targetSdkVersion 25
+        minSdkVersion 21          // Android 7.1.2 (API 25) chạy tốt
+        targetSdkVersion 25       // khớp Android 7.1, tránh các hạn chế của bản mới
         versionCode 1
         versionName "1.0"
     }
@@ -28,7 +28,7 @@ android {
 }
 
 dependencies {
-    def exo = '2.11.8'
+    def exo = '2.11.8'   // bản ExoPlayer nhẹ, hỗ trợ tốt thiết bị cũ
     implementation "com.google.android.exoplayer:exoplayer-core:$exo"
     implementation "com.google.android.exoplayer:exoplayer-hls:$exo"
     implementation "com.google.android.exoplayer:exoplayer-ui:$exo"
