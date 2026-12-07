@@ -1,0 +1,9 @@
+#EXTM3U
+# File dự phòng (dùng khi không tải được danh sách từ mạng và chưa có bản cache).
+# Thêm kênh theo định dạng M3U chuẩn, mỗi kênh gồm 2 dòng:
+#
+# #EXTINF:-1 group-title="Quốc gia",Tên kênh
+# https://duong-dan-luong-phat/playlist.m3u8
+#
+# Chỉ dùng luồng phát mà bạn có quyền xem (kênh miễn phí do chính nhà đài công bố,
+# hoặc dịch vụ bạn đã đăng ký).
