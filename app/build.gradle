@@ -28,7 +28,7 @@ android {
 }
 
 dependencies {
-    def exo = '2.11.8'   // bản ExoPlayer nhẹ, hỗ trợ tốt thiết bị cũ
+    def exo = '2.19.1'   // bản cuối của dòng ExoPlayer 2.x, còn trên Maven Central
     implementation "com.google.android.exoplayer:exoplayer-core:$exo"
     implementation "com.google.android.exoplayer:exoplayer-hls:$exo"
     implementation "com.google.android.exoplayer:exoplayer-ui:$exo"
