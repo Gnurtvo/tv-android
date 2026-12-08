@@ -45,7 +45,7 @@ import java.util.concurrent.Executors;
 public class MainActivity extends Activity {
 
     /** Danh sách kênh Việt Nam do cộng đồng iptv-org duy trì. Có thể đổi trong app. */
-    static final String DEFAULT_PLAYLIST = "https://iptv-org.github.io/iptv/countries/vn.m3u";
+    static final String DEFAULT_PLAYLIST = "https://raw.githubusercontent.com/Gnurtvo/iptv/refs/heads/main/list-iptv.m3u";
     static final String UA = "Mozilla/5.0 (Linux; Android 7.1.2) VnTvBox/1.0";
 
     private static final String PREF_PLAYLIST = "playlist_url";
